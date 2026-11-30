@@ -31,6 +31,20 @@ macOS asks whether "New Document" may control Finder; click Allow. If you
 click Don't Allow, you can change it later in System Settings › Privacy &
 Security › Automation.
 
+## Download a build
+
+GitHub Actions builds every push for Apple Silicon, Intel and universal. Get
+the zips from the run's *Artifacts* section, or from
+[Releases](../../releases) for `v*` tags. The builds are ad-hoc signed, not
+notarised, so clear the quarantine flag after unzipping:
+
+```sh
+xattr -dr com.apple.quarantine "New Document.app"
+mv "New Document.app" ~/Applications/ && open ~/Applications/"New Document.app"
+```
+
+Then click *Extension Settings…* in the app and switch the extension on.
+
 ## Build and install
 
 You only need the Xcode Command Line Tools. The full Xcode app and an Apple

@@ -1,0 +1,86 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.name }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: apple-silicon
+            archs: arm64
+          - name: intel
+            archs: x86_64
+          - name: universal
+            archs: arm64 x86_64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # build.sh uses the commit count as the build number
+
+      - name: Toolchain
+        run: |
+          sw_vers
+          swiftc --version
+
+      - name: Build
+        env:
+          ARCHS: ${{ matrix.archs }}
+          VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '0.0' }}
+        run: |
+          export VERSION="${VERSION#v}"
+          ./scripts/build.sh
+
+      - name: Check architectures
+        env:
+          EXPECTED: ${{ matrix.archs }}
+        run: |
+          app="build/New Document.app"
+          for bin in "$app/Contents/MacOS/NewDocument" \
+                     "$app/Contents/PlugIns/NewDocumentExtension.appex/Contents/MacOS/NewDocumentExtension"; do
+            got="$(lipo -archs "$bin")"
+            echo "$(basename "$bin"): $got"
+            for arch in $EXPECTED; do
+              case " $got " in *" $arch "*) ;; *) echo "::error::$bin is missing $arch"; exit 1 ;; esac
+            done
+          done
+          codesign --verify --strict --deep --verbose=2 "$app"
+          plutil -p "$app/Contents/PlugIns/NewDocumentExtension.appex/Contents/Info.plist" | grep -q com.apple.FinderSync
+
+      - name: Package
+        run: |
+          ditto -c -k --keepParent "build/New Document.app" "NewDocument-${{ matrix.name }}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NewDocument-${{ matrix.name }}
+          path: NewDocument-${{ matrix.name }}.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.zip
+          generate_release_notes: true
