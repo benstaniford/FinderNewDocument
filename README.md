@@ -72,6 +72,19 @@ The extension logs startup, created files and errors to
 Set `DEST=/Applications/New\ Document.app` to install somewhere else, or
 `SIGN_ID="Developer ID Application: …"` to sign with a real certificate.
 
+## Releasing
+
+```sh
+./scripts/make-release
+```
+
+The script bumps the patch number in `VERSION` (v0.0.1, v0.0.2, …), then
+commits, tags and pushes. The tag triggers the GitHub Actions build, which
+publishes the Apple Silicon, Intel and universal zips as a GitHub Release.
+The working tree must be clean. For a minor or major bump, push a tag such
+as `v0.1.0` yourself with a matching `VERSION` file; the next
+`make-release` continues from there.
+
 ## How it works
 
 - `FinderExtension/FinderSync.swift` is a Finder Sync extension
