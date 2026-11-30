@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleDisplayName</key><string>New Document</string>
+	<key>CFBundleExecutable</key><string>NewDocumentExtension</string>
+	<key>CFBundleIdentifier</key><string>__EXT_ID__</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundleName</key><string>NewDocumentExtension</string>
+	<key>CFBundlePackageType</key><string>XPC!</string>
+	<key>CFBundleShortVersionString</key><string>__VERSION__</string>
+	<key>CFBundleVersion</key><string>__BUILD__</string>
+	<key>LSMinimumSystemVersion</key><string>__MIN_OS__</string>
+	<key>NSExtension</key>
+	<dict>
+		<key>NSExtensionAttributes</key><dict/>
+		<key>NSExtensionPointIdentifier</key><string>com.apple.FinderSync</string>
+		<key>NSExtensionPrincipalClass</key><string>FinderSync</string>
+	</dict>
+</dict>
+</plist>
